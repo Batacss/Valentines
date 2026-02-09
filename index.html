@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Be My Valentine? 💖</title>
+    <style>
+        body {
+            display: flex; justify-content: center; align-items: center;
+            height: 100vh; margin: 0; background-color: #050001;
+            background-image: radial-gradient(circle at center, #1a0005 0%, #000 100%);
+            font-family: 'Segoe UI', sans-serif; overflow: hidden; color: white;
+        }
+
+        .star {
+            position: absolute; background: white; border-radius: 50%;
+            opacity: 0; z-index: 100; pointer-events: none; display: none;
+        }
+        .show-lights .star { display: block; animation: twinkle 1s infinite ease-in-out; }
+        @keyframes twinkle {
+            0%, 100% { opacity: 0; transform: scale(0.5); }
+            50% { opacity: 0.9; transform: scale(1.4); box-shadow: 0 0 12px white; }
+        }
+
+        .container {
+            display: flex; flex-direction: column; align-items: center; text-align: center;
+            background: rgba(15, 15, 15, 0.95); padding: 45px; border-radius: 35px;
+            width: 420px; min-height: 580px; position: relative; z-index: 50;
+            border: 1px solid rgba(255, 77, 109, 0.4);
+        }
+
+        @keyframes clickVibrate {
+            0% { transform: translate(0,0); }
+            20% { transform: translate(-15px, 10px); }
+            40% { transform: translate(15px, -10px); }
+            60% { transform: translate(-10px, -15px); }
+            80% { transform: translate(10px, 15px); }
+            100% { transform: translate(0,0); }
+        }
+        .vibrate { animation: clickVibrate 0.3s ease-in-out !important; }
+
+        @keyframes heavyQuake {
+            0% { transform: translate(5px, 5px) rotate(0deg); }
+            25% { transform: translate(-10px, -8px) rotate(-3deg); }
+            50% { transform: translate(-12px, 5px) rotate(3deg); }
+            75% { transform: translate(12px, 8px) rotate(-1.5deg); }
+            100% { transform: translate(5px, 5px) rotate(1.5deg); }
+        }
+        .quake-active { animation: heavyQuake 0.4s infinite ease-in-out !important; }
+
+        .statement-container {
+            background: rgba(255, 77, 109, 0.15); border-bottom: 3px solid #ff4d6d;
+            border-radius: 15px; padding: 12px 20px; margin-bottom: 20px; min-height: 40px; min-width: 85%;
+        }
+
+        #warning-text { color: #ff758f; font-weight: 900; font-size: 1.4rem; }
+        .profile-pic { width: 160px; height: 160px; border-radius: 50%; object-fit: cover; border: 5px solid #ff4d6d; margin-bottom: 25px; }
+        .success-pic { width: 300px; height: 300px; border-radius: 20px; border: 4px solid #ff4d6d; object-fit: cover; margin-bottom: 20px; }
+        .main-title { font-size: 2.2rem; margin-bottom: 25px; }
+
+        .button-group { display: flex; gap: 20px; z-index: 100; }
+        button { padding: 15px 45px; font-weight: 900; border-radius: 50px; border: none; cursor: pointer; font-size: 1.2rem; }
+
+        #yesBtn { background: #ff4d6d; color: white; position: relative; }
+        #noBtn { background: #222; color: #888; position: relative; }
+
+        .glide-mode { transition: all 1.5s cubic-bezier(0.19, 1, 0.22, 1) !important; }
+        .yes-centered {
+            position: fixed !important; left: 50% !important; top: 55% !important;
+            transform: translate(-50%, -50%) scale(4) !important;
+            box-shadow: 0 0 200px #ff4d6d;
+            z-index: 1000 !important;
+        }
+
+        .no-shatter { animation: shatter 2s forwards !important; }
+        @keyframes shatter { to { transform: scale(8) rotate(200deg); opacity: 0; filter: blur(50px); } }
+
+        #flash-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; opacity: 0; z-index: 2000; pointer-events: none; transition: opacity 0.8s ease; }
+        .flash-on { opacity: 1 !important; }
+        .hidden { display: none !important; }
+        .emoji-float { position: fixed; bottom: -50px; font-size: 3rem; z-index: 9999; animation: floatUp 4s forwards; }
+        @keyframes floatUp { to { transform: translateY(-110vh) rotate(30deg); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+<div id="page1" class="container">
+    <div id="flash-overlay"></div>
+    <div class="statement-container" id="stmtBox">
+        <div id="warning-text"></div>
+    </div>
+    
+    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRUJtsWhhLymKoMwltlvse69zu3-9pJIoVzYBV89C2K3LgDv7IghK9fs3k&s=10" alt="Me" class="profile-pic">
+    
+    <h1 class="main-title" id="mainTitle">Will you be my Valentine? 💖</h1>
+    
+    <div class="button-group">
+        <button id="yesBtn" onclick="celebrate()">Yes</button>
+        <button id="noBtn" onmouseover="handleNoInteraction()" onclick="handleNoInteraction()">No</button>
+    </div>
+</div>
+
+<div id="page2" class="container hidden">
+    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRUJtsWhhLymKoMwltlvse69zu3-9pJIoVzYBV89C2K3LgDv7IghK9fs3k&s=10" alt="Together" class="success-pic">
+    <div class="emoji-header">✨💖✨</div>
+    <h1 class="success-title">I Love You So Much!😘</h1>
+    <p class="message">I'll pick you up on February 14! 😉</p>
+</div>
+
+<script>
+    let count = 0;
+    const container = document.querySelector('.container');
+    const warningText = document.getElementById('warning-text');
+    const noBtn = document.getElementById('noBtn');
+    const yesBtn = document.getElementById('yesBtn');
+    const flash = document.getElementById('flash-overlay');
+    const stmtBox = document.getElementById('stmtBox');
+
+    function prepareLights() {
+        for (let i = 0; i < 100; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            const size = Math.random() * 4 + 1 + 'px';
+            star.style.width = size; star.style.height = size;
+            star.style.left = Math.random() * 100 + 'vw';
+            star.style.top = Math.random() * 100 + 'vh';
+            star.style.animationDuration = Math.random() * 0.8 + 0.4 + 's';
+            document.body.appendChild(star);
+        }
+    }
+    prepareLights();
+
+    function handleNoInteraction() {
+        if (count >= 12) return;
+        count++;
+
+        const yesRect = yesBtn.getBoundingClientRect();
+        const stmtRect = stmtBox.getBoundingClientRect();
+        let newX, newY, isOverlapping;
+
+        do {
+            newX = Math.random() * (window.innerWidth - 120);
+            newY = Math.random() * (window.innerHeight - 60);
+            const overlapYes = (newX < yesRect.right + 60 && newX + 100 > yesRect.left - 60 &&
+                                newY < yesRect.bottom + 60 && newY + 50 > yesRect.top - 60);
+            const overlapStmt = (newX < stmtRect.right + 60 && newX + 100 > stmtRect.left - 60 &&
+                                 newY < stmtRect.bottom + 60 && newY + 50 > stmtRect.top - 60);
+            isOverlapping = overlapYes || overlapStmt;
+        } while (isOverlapping);
+
+        noBtn.style.position = 'fixed';
+        noBtn.style.left = newX + 'px';
+        noBtn.style.top = newY + 'px';
+
+        container.classList.remove('vibrate');
+        void container.offsetWidth; 
+        container.classList.add('vibrate');
+
+        if (count === 3) warningText.innerHTML = "Are you sure??🙄";
+        else if (count === 6) warningText.innerHTML = "Stop Clicking No!!😡";
+        else if (count === 9) warningText.innerHTML = "🥹 I'll make your day better!🥹";
+        
+        if (count >= 12) {
+            warningText.innerHTML = "😡 Just say Yes!!! 😡";
+            container.classList.add('quake-active');
+            noBtn.classList.add('no-shatter');
+            yesBtn.classList.add('glide-mode');
+            setTimeout(() => { yesBtn.classList.add('yes-centered'); }, 100);
+        }
+    }
+
+    function celebrate() {
+        flash.classList.add('flash-on'); 
+        setTimeout(() => {
+            document.getElementById('page1').style.display = 'none';
+            document.getElementById('page2').classList.remove('hidden');
+            document.body.classList.add('show-lights');
+            
+            for (let i = 0; i < 40; i++) {
+                const emoji = document.createElement('div');
+                emoji.className = 'emoji-float';
+                emoji.innerHTML = '😘';
+                emoji.style.left = Math.random() * 100 + 'vw';
+                emoji.style.animationDelay = Math.random() * 2 + 's';
+                document.body.appendChild(emoji);
+            }
+            flash.classList.remove('flash-on');
+        }, 800);
+    }
+</script>
+
+</body>
+</html>
